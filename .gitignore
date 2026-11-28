@@ -92,3 +92,4 @@ kilo.json
 .packrat/
 .renv/
 *.Rhistory
+.playwright-mcp
