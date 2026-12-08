@@ -1,0 +1,142 @@
+﻿Объём выборки: 3226 наблюдений
+Пропусков в рабочих переменных: 0 
+
+Цена (тыс. USD) в группах по числу комнат:
+ rooms    n   mean median    sd q10    q90
+     1 1627  35.85   33.6 10.72  28  45.00
+     2  838  58.37   53.0 27.47  36  83.00
+     3  643  79.71   70.0 49.21  49 114.18
+     4  118 110.88   97.0 51.71  65 170.00
+
+---- Корреляция price ~ rooms ----
+Пирсон:  r = 0.5777 
+
+	Pearson's product-moment correlation
+
+data:  dat$price and dat$rooms
+t = 40.19, df = 3224, p-value < 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.5542757 0.6002767
+sample estimates:
+      cor 
+0.5777348 
+
+
+Спирмен (rooms — порядковая/дискретная переменная):
+
+	Spearman's rank correlation rho
+
+data:  dat$price and dat$rooms
+S = 1298487731, p-value < 2.2e-16
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+      rho 
+0.7679423 
+
+
+Обучающая выборка: 2258 | тестовая: 968 
+
+---- МНК-модель: price = b0 + b1 * rooms ----
+
+Call:
+lm(formula = price ~ rooms, data = train)
+
+Residuals:
+   Min     1Q Median     3Q    Max 
+-55.13  -9.26  -2.55   5.16 820.16 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  11.9767     1.4270   8.393   <2e-16 ***
+rooms        23.2876     0.7254  32.103   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 30.17 on 2256 degrees of freedom
+Multiple R-squared:  0.3136,	Adjusted R-squared:  0.3133 
+F-statistic:  1031 on 1 and 2256 DF,  p-value: < 2.2e-16
+
+
+95%-ные доверительные интервалы коэффициентов:
+                2.5 %   97.5 %
+(Intercept)  9.178272 14.77506
+rooms       21.865050 24.71013
+
+Уравнение: price_hat = 11.977 + 23.288 * rooms
+Интерпретация: каждая дополнительная комната в среднем повышает
+цену на 23.29 тыс. USD (43.9% от средней цены 53.00).
+Свободный член — цена «нулевой» квартиры, вне области данных,
+поэтому содержательно не интерпретируется.
+
+---- Проверка допущений МНК ----
+Шапиро–Уилк: W = 0.4973, p-value = <1e-16
+Бройш–Пэган (гетероскедастичность): BP = 13.14, df = 1, p-value = 0.000289
+Голдфелд–Квандт: F = 29.95, p-value = <1e-16
+Асимметрия остатков: 11.92; эксцесс: 268.17; max |e| = 820.2
+
+---- Метрики МНК-модели ----
+             n     MSE   RMSE    MAE   MAPE    R2
+Обучающая 2258 909.455 30.157 13.804 23.921 0.314
+Тестовая   968 661.126 25.712 13.850 23.532 0.391
+
+---- Квантильная регрессия ----
+
+Call: rq(formula = price ~ rooms, tau = taus, data = train)
+
+tau: [1] 0.1
+
+Coefficients:
+            Value    Std. Error t value  Pr(>|t|)
+(Intercept) 17.00000  0.44672   38.05512  0.00000
+rooms       10.00000  0.35161   28.44059  0.00000
+
+Call: rq(formula = price ~ rooms, tau = taus, data = train)
+
+tau: [1] 0.5
+
+Coefficients:
+            Value    Std. Error t value  Pr(>|t|)
+(Intercept) 13.00000  0.78255   16.61243  0.00000
+rooms       20.00000  0.65664   30.45792  0.00000
+
+Call: rq(formula = price ~ rooms, tau = taus, data = train)
+
+tau: [1] 0.9
+
+Coefficients:
+            Value    Std. Error t value  Pr(>|t|)
+(Intercept) 10.00000  1.68282    5.94242  0.00000
+rooms       35.00000  1.48999   23.49002  0.00000
+
+Коэффициенты по квантилям:
+            tau= 0.1 tau= 0.5 tau= 0.9
+(Intercept)       17       13       10
+rooms             10       20       35
+
+Уравнения квантильных прямых:
+  tau = 0.1: price = 17.0 + 10.0 * rooms
+  tau = 0.5: price = 13.0 + 20.0 * rooms
+  tau = 0.9: price = 10.0 + 35.0 * rooms
+
+Предсказания по квантильным моделям, тыс. USD:
+        tau=0.1 tau=0.5 tau=0.9
+rooms=1      27      33      45
+rooms=2      37      53      80
+rooms=3      47      73     115
+rooms=4      57      93     150
+
+---- Взвешенные метрики квантильных моделей ----
+ tau wMAE_train wMAPE_train wMAE_test wMAPE_test MAE_train MAE_test MAPE_train
+ 0.1     12.593      20.297    13.704     21.363    18.869   19.203     27.025
+ 0.5     13.268      20.940    13.129     20.394    13.268   13.129     20.940
+ 0.9     25.578      35.298    21.797     31.572    24.500   24.033     50.247
+ MAPE_test
+    27.341
+    20.394
+    49.071
+
+(MAE_train/test и MAPE_train/test — обычные, без весов, для сравнения)
+
+Готово. Рисунки сохранены в папке 'C:/projects/maga/machine/lab 7/lab7_figures':
+[1] "lab7_boxplot.png"     "lab7_diagnostics.png" "lab7_models.png"     

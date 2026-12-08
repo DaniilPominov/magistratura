@@ -36,8 +36,9 @@
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m pytest                       # 22 теста
+python -m pytest                       # 27 тестов
 python scripts/run_vad.py <файл.wav>   # energy + entropy VAD
+python scripts/run_noise.py <файл.wav> --snr 20 10 0   # прогоны с белым и розовым шумом
 ```
 
 ## Структура
@@ -52,12 +53,15 @@ magister_work/
     metrics.py       # precision/recall/F1/IoU/false_pause_precision
     dynamics.py      # modified R/S: H, T (варианты A и C)
     synthetic.py     # синтетический генератор для тестов
+    noise.py         # белый/розовый шум и смешение по SNR
     vad/
       base.py        # VadBackend, states -> отрезки
       energy.py      # EnergyVad (гистерезис)
       entropy.py     # EntropyVad (энтропия фазового пространства)
   scripts/run_vad.py
+  scripts/run_noise.py
   tests/test_stage1.py
+  tests/test_noise.py
   configs/default.yaml
   wiki/              # исходные статьи и их Markdown-извлечения
   docs/              # план, спецификация этапа, идеи
